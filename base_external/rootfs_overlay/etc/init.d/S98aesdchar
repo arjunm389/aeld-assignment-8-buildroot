@@ -1,0 +1,23 @@
+#!/bin/sh
+# Load the aesdchar driver at boot and remove it at shutdown
+
+case "$1" in
+    start)
+        echo "Loading aesdchar"
+        modprobe aesdchar || exit 1
+        major=$(awk '$2 == "aesdchar" {print $1}' /proc/devices)
+        rm -f /dev/aesdchar
+        mknod /dev/aesdchar c $major 0
+        chgrp staff /dev/aesdchar
+        chmod 664 /dev/aesdchar
+        ;;
+    stop)
+        echo "Removing aesdchar"
+        rmmod aesdchar || exit 1
+        rm -f /dev/aesdchar
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+        ;;
+esac
